@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Announcements{% endblock %}
+{% block content %}
+<h2>공지사항</h2>
+<ul>
+  {% for a in announcements %}
+    <li>
+      <strong>{{ a.title }}</strong> ({{ a.created_at }})<br>
+      {{ a.content }}
+    </li>
+  {% else %}
+    <li>No announcements.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

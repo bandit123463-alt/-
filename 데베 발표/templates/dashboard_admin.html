@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h2>Admin Dashboard</h2>
+
+<section>
+  <h3>Occupations</h3>
+  <form method="post" action="{{ url_for('add_occupation') }}">
+    <input type="text" name="name" placeholder="Occupation name" required>
+    <button type="submit">Add</button>
+  </form>
+  <ul>
+    {% for o in occupations %}
+      <li>{{ o.name }}</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section>
+  <h3>Education Institutions</h3>
+  <form method="post" action="{{ url_for('add_institution') }}">
+    <input type="text" name="name" placeholder="Institution name" required>
+    <input type="text" name="nation" placeholder="Nation">
+    <button type="submit">Add</button>
+  </form>
+  <ul>
+    {% for i in institutions %}
+      <li>{{ i.name }} ({{ i.nation }})</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section>
+  <h3>Certifications</h3>
+  <form method="post" action="{{ url_for('add_certification') }}">
+    <input type="text" name="cert_name" placeholder="Certification name" required>
+    <input type="text" name="issuing_org" placeholder="Issuing org">
+    <button type="submit">Add</button>
+  </form>
+  <ul>
+    {% for c in certs %}
+      <li>{{ c.cert_name }} ({{ c.issuing_org }})</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section>
+  <h3>Announcements</h3>
+  <form method="post" action="{{ url_for('new_announcement') }}">
+    <input type="text" name="title" placeholder="Title" required>
+    <textarea name="content" placeholder="Content" required></textarea>
+    <button type="submit">Post</button>
+  </form>
+  <ul>
+    {% for a in announcements %}
+      <li>
+        <strong>{{ a.title }}</strong> ({{ a.created_at }})<br>
+        {{ a.content }}
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

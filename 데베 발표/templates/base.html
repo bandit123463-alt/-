@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Talent Hub{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <h1>Talent Hub</h1>
+  <nav>
+    {% if session.user_id or session.is_admin %}
+      <a href="{{ url_for('main') }}">메인</a>
+      <a href="{{ url_for('announcements') }}">공지사항</a>
+      <a href="{{ url_for('posts') }}">채용 공고</a>
+      <a href="{{ url_for('dashboard') }}">대시보드</a>
+      {% if session.user_role == 'recruiter' %}
+        <a href="{{ url_for('jobseeker_search') }}">구직자 찾기</a>
+      {% endif %}
+      {% if session.is_admin %}
+        <a href="{{ url_for('admin_panel') }}">Admin</a>
+      {% endif %}
+      <a href="{{ url_for('logout') }}">Logout</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">Login</a>
+      <a href="{{ url_for('signup') }}">Sign Up</a>
+    {% endif %}
+  </nav>
+</header>
+
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul class="flashes">
+      {% for category, msg in messages %}
+        <li class="{{ category }}">{{ msg }}</li>
+      {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

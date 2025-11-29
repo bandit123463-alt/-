@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Main{% endblock %}
+{% block content %}
+<h2>Main Page</h2>
+<p>Welcome,
+  {% if is_admin %}
+    Admin
+  {% else %}
+    {{ role }}
+  {% endif %}
+</p>
+
+<ul>
+  <li><a href="{{ url_for('announcements') }}">Announcements</a></li>
+  <li><a href="{{ url_for('posts') }}">Job Posts</a></li>
+  <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+  {% if role == 'recruiter' %}
+    <li><a href="{{ url_for('jobseeker_search') }}">Job Seeker Search</a></li>
+  {% endif %}
+</ul>
+{% endblock %}

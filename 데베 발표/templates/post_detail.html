@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Post Detail{% endblock %}
+{% block content %}
+<h2>{{ post.title }}</h2>
+
+<p><strong>작성자:</strong> {{ post.masked_name }} ({{ post.company_name }})</p>
+
+<p><strong>Pay per month:</strong> {{ post.pay_per_month }}</p>
+<p><strong>지역:</strong> {{ post.location }}</p>
+<p><strong>마감일:</strong> {{ post.deadline }}</p>
+<p><strong>설명:</strong> {{ post.description }}</p>
+
+<h3>필요 자격증</h3>
+<ul>
+  {% for c in required_certs %}
+    <li>{{ c.cert_name }}</li>
+  {% else %}
+    <li>None</li>
+  {% endfor %}
+</ul>
+
+<h3>필요 경력</h3>
+<ul>
+  {% for r in required_occupations %}
+    <li>{{ r.occupation_name }} (min {{ r.min_duration }} months)</li>
+  {% else %}
+    <li>None</li>
+  {% endfor %}
+</ul>
+
+{% if role == 'job_seeker' %}
+  <form method="post" action="{{ url_for('apply_to_post', post_id=post.post_id) }}">
+    <button type="submit">지원</button>
+  </form>
+{% elif is_recruiter_owner %}
+  <a href="{{ url_for('manage_post', post_id=post.post_id) }}">Manage this post</a>
+{% endif %}
+{% endblock %}

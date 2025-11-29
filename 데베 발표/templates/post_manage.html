@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Create Post' if mode == 'create' else 'Manage Post' }}{% endblock %}
+{% block content %}
+<h2>{{ 'Create Post' if mode == 'create' else 'Manage Post' }}</h2>
+
+<form method="post">
+  <label>제목
+    <input type="text" name="title" value="{{ post.title if post }}" required>
+  </label>
+
+  <label>마감일
+    <input type="date" name="deadline" value="{{ post.deadline if post }}">
+  </label>
+
+  <label>Pay per month
+    <input type="number" step="0.01" name="pay_per_month" value="{{ post.pay_per_month if post }}">
+  </label>
+
+  <label>지역
+    <input type="text" name="location" value="{{ post.location if post }}">
+  </label>
+
+  <label>설명
+    <textarea name="description">{{ post.description if post }}</textarea>
+  </label>
+
+  <hr>
+
+  <h3>필요 경력</h3>
+  <div id="career_container">
+    {% if req_occupations %}
+      {% for ro in req_occupations %}
+      <div class="career_row animate-row show">
+        <select name="occupation_id">
+          {% for occ in occupations %}
+          <option value="{{ occ.occupation_id }}" {% if occ.occupation_id == ro.occupation_id %}selected{% endif %}>
+            {{ occ.name }}
+          </option>
+          {% endfor %}
+        </select>
+        <input type="number" name="min_duration" placeholder="Min duration (months)" value="{{ ro.min_duration }}">
+        <button type="button" class="remove-btn" onclick="removeRow(this)">X</button>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="career_row animate-row show">
+        <select name="occupation_id">
+          {% for occ in occupations %}
+          <option value="{{ occ.occupation_id }}">{{ occ.name }}</option>
+          {% endfor %}
+        </select>
+        <input type="number" name="min_duration" placeholder="Min duration (months)">
+        <button type="button" class="remove-btn" onclick="removeRow(this)">X</button>
+      </div>
+    {% endif %}
+  </div>
+
+  <button type="button" class="add-btn" onclick="addCareerRow()">+ Add Career</button>
+
+  <h3>필요 자격증</h3>
+  <div id="cert_container">
+    {% if req_certs %}
+      {% for rc in req_certs %}
+      <div class="cert_row animate-row show">
+        <select name="cert_id">
+          {% for c in certs %}
+          <option value="{{ c.cert_id }}" {% if c.cert_id == rc.cert_id %}selected{% endif %}>
+            {{ c.cert_name }}
+          </option>
+          {% endfor %}
+        </select>
+        <button type="button" class="remove-btn" onclick="removeRow(this)">X</button>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="cert_row animate-row show">
+        <select name="cert_id">
+          {% for c in certs %}
+          <option value="{{ c.cert_id }}">{{ c.cert_name }}</option>
+          {% endfor %}
+        </select>
+        <button type="button" class="remove-btn" onclick="removeRow(this)">X</button>
+      </div>
+    {% endif %}
+  </div>
+
+  <button type="button" class="add-btn" onclick="addCertRow()">+ Add Certification</button>
+
+  <hr>
+
+  <button type="submit">{{ 'Create' if mode == 'create' else 'Update' }}</button>
+</form>
+
+{% if mode == 'edit' %}
+  <section>
+    <h3>지원자 목록</h3>
+    <table>
+      <tr><th>이름</th><th>상태</th><th>Applied</th><th>Update</th></tr>
+      {% for a in applicants %}
+        <tr>
+          <td>{{ a.jobseek_name }}</td>
+          <td>{{ a.status }}</td>
+          <td>{{ a.applied_date }}</td>
+          <td>
+            <form method="post" action="{{ url_for('update_application_status', app_id=a.app_id) }}">
+              <select name="status">
+                <option value="pending" {% if a.status == 'pending' %}selected{% endif %}>pending</option>
+                <option value="reviewing" {% if a.status == 'reviewing' %}selected{% endif %}>reviewing</option>
+                <option value="rejected" {% if a.status == 'rejected' %}selected{% endif %}>rejected</option>
+                <option value="hired" {% if a.status == 'hired' %}selected{% endif %}>hired</option>
+              </select>
+              <button type="submit">Change</button>
+              <div class = "applicant_detail_link">
+              <a href="{{ url_for('jobseeker_detail', user_id=a.user_id) }}">
+              상세보기
+            </a>
+          </div>
+            </form>
+          </td>
+            
+
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="4">No applicants yet.</td>
+        </tr>
+      {% endfor %}
+    </table>
+  </section>
+{% endif %}
+
+<script>
+function addCareerRow() {
+  const container = document.getElementById("career_container");
+  const row = document.createElement("div");
+  row.className = "career_row animate-row";
+
+  row.innerHTML = `
+    <select name="occupation_id">
+      {% for occ in occupations %}
+      <option value="{{ occ.occupation_id }}">{{ occ.name }}</option>
+      {% endfor %}
+    </select>
+    <input type="number" name="min_duration" placeholder="Min duration (months)">
+    <button type="button" class="remove-btn" onclick="removeRow(this)">X</button>
+  `;
+
+  container.appendChild(row);
+  setTimeout(() => row.classList.add("show"), 10);
+}
+
+function addCertRow() {
+  const container = document.getElementById("cert_container");
+  const row = document.createElement("div");
+  row.className = "cert_row animate-row";
+
+  row.innerHTML = `
+    <select name="cert_id">
+      {% for c in certs %}
+      <option value="{{ c.cert_id }}">{{ c.cert_name }}</option>
+      {% endfor %}
+    </select>
+    <button type="button" class="remove-btn" onclick="removeRow(this)">X</button>
+  `;
+
+  container.appendChild(row);
+  setTimeout(() => row.classList.add("show"), 10);
+}
+
+function removeRow(btn) {
+  const row = btn.parentElement;
+  row.classList.remove("show");
+  row.classList.add("hide");
+  setTimeout(() => row.remove(), 250);
+}
+</script>
+{% endblock %}

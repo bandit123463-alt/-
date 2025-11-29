@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}Job Seeker Dashboard{% endblock %}
+
+{% block content %}
+<h2>구직자 대시보드</h2>
+
+<form method="post" action="{{ url_for('update_jobseeker_profile') }}">
+<!-- ======================
+     BASIC PROFILE
+======================= -->
+<section>
+  <h3>프로필</h3>
+  
+  <label>이름:</label>
+  <input type="text" name="jobseek_name" value="{{ profile.jobseek_name }}" required>
+
+  <label>전화번호:</label>
+  <input type="text" name="phone" value="{{ profile.phone }}" required>
+
+  <label>생년월일:</label>
+  <input type="date" name="birth" value="{{ profile.birth }}" required>
+
+  <label>소개</label>
+  <textarea name="introduction" rows="3">{{ profile.introduction }}</textarea>
+</section>
+
+
+
+<!-- ======================
+     CERTIFICATIONS
+======================= -->
+<section>
+  <h3>자격증</h3>
+
+  <div id="cert_container">
+    {% for c in user_certs %}
+    <div class="cert_row animate-row show">
+      <select name="cert_id[]">
+        {% for cert in certs %}
+        <option value="{{ cert.cert_id }}" {% if cert.cert_id == c.cert_id %}selected{% endif %}>
+          {{ cert.cert_name }}
+        </option>
+        {% endfor %}
+      </select>
+
+      <input type="date" name="cert_date[]" value="{{ c.acquired_date }}">
+      <button type="button" class="remove-btn" onclick="removeRow(this)">X</button>
+    </div>
+    {% endfor %}
+  </div>
+
+  <button type="button" class="add-btn" onclick="addCert()">+ Add 자격증</button>
+</section>
+
+
+
+<!-- ======================
+     EDUCATION
+======================= -->
+<section>
+  <h3>학력</h3>
+
+  <div id="edu_container">
+    {% for e in educations %}
+    <div class="edu_row animate-row show">
+      
+      <select name ="edu_degree[]">
+      <option value="학사">학사</option>
+      <option value="석사">석사</option>
+      <option value="박사">박사</option>
+      </select>
+      
+      <select name="edu_inst[]">
+        {% for inst in institutions %}
+        <option value="{{ inst.institution_id }}" {% if inst.institution_id == e.institution_id %}selected{% endif %}>
+          {{ inst.name }}
+        </option>
+        {% endfor %}
+      </select>
+
+      <input type= "text" name="edu_major[]" placeholder="Major" value="{{ e.major }}">
+      <input type="number" step="0.01" name="edu_gpa[]" placeholder="GPA" value="{{ e.gpa }}">
+      <button type="button" class="remove-btn" onclick="removeRow(this)">X</button>
+    </div>
+    {% endfor %}
+  </div>
+
+  <button type="button" class="add-btn" onclick="addEdu()">+ Add 학력</button>
+</section>
+
+
+
+<!-- ======================
+     CAREER
+======================= -->
+<section>
+  <h3>경력</h3>
+
+  <div id="career_container">
+    {% for cr in careers %}
+    <div class="career_row animate-row show">
+      <select name="career_occ[]">
+        {% for occ in occupations %}
+        <option value="{{ occ.occupation_id }}" {% if occ.occupation_id == cr.occupation_id %}selected{% endif %}>
+          {{ occ.name }}
+        </option>
+        {% endfor %}
+      </select>
+
+      <input type="number" name="career_dur[]" placeholder="Duration (months)" value="{{ cr.duration }}">
+      <button type="button" class="remove-btn" onclick="removeRow(this)">X</button>
+    </div>
+    {% endfor %}
+  </div>
+
+  <button type="button" class="add-btn" onclick="addCareer()">+ Add 경력</button>
+</section>
+
+<!-- ======================
+     APPLICATIONS
+======================= -->
+<section>
+  <h3>지원 목록</h3>
+  <table>
+    <tr><th>제목</th><th>상태</th><th>지원 날짜</th></tr>
+    {% for a in applications %}
+    <tr>
+      <td>{{ a.title }}</td>
+      <td>{{ a.status }}</td>
+      <td>{{ a.applied_date }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+
+
+
+
+
+<!-- ======================
+     SCRIPT (row add/remove)
+======================= -->
+<script>
+function removeRow(btn) {
+  const row = btn.parentElement;
+  row.classList.remove("show");
+  row.classList.add("hide");
+  setTimeout(() => row.remove(), 250);
+}
+
+function addCert() {
+  const box = document.getElementById("cert_container");
+  const r = document.createElement("div");
+  r.className = "cert_row animate-row";
+  r.innerHTML = `
+    <select name="cert_id[]">
+      {% for cert in certs %}
+      <option value="{{ cert.cert_id }}">{{ cert.cert_name }}</option>
+      {% endfor %}
+    </select>
+    <input type="date" name="cert_date[]">
+    <button type="button" class="remove-btn" onclick="removeRow(this)">X</button>
+  `;
+  box.appendChild(r);
+  setTimeout(() => r.classList.add("show"), 10);
+}
+
+function addEdu() {
+  const box = document.getElementById("edu_container");
+  const r = document.createElement("div");
+  r.className = "edu_row animate-row";
+  r.innerHTML = `
+    
+    <select name ="edu_degree[]">
+      <option value="학사">학사</option>
+      <option value="석사">석사</option>
+      <option value="박사">박사</option>
+    </select>
+    
+    <select name="edu_inst[]">
+      {% for inst in institutions %}
+      <option value="{{ inst.institution_id }}">{{ inst.name }}</option>
+      {% endfor %}
+    </select>
+    
+    <input type= "text" name="edu_major[]" placeholder="Major">
+    <input type="number" step="0.01" name="edu_gpa[]" placeholder="GPA">
+    <button type="button" class="remove-btn" onclick="removeRow(this)">X</button>
+  `;
+  box.appendChild(r);
+  setTimeout(() => r.classList.add("show"), 10);
+}
+
+function addCareer() {
+  const box = document.getElementById("career_container");
+  const r = document.createElement("div");
+  r.className = "career_row animate-row";
+  r.innerHTML = `
+    <select name="career_occ[]">
+      {% for occ in occupations %}
+      <option value="{{ occ.occupation_id }}">{{ occ.name }}</option>
+      {% endfor %}
+    </select>
+    <input type="number" name="career_dur[]" placeholder="Duration (months)">
+    <button type="button" class="remove-btn" onclick="removeRow(this)">X</button>
+  `;
+  box.appendChild(r);
+  setTimeout(() => r.classList.add("show"), 10);
+}
+</script>
+
+
+
+<button type="submit" class="save-btn">Save All</button>
+
+<!-- 이후 기존 자격증 / 학력 / 경력 / 지원내역 UI 동일 -->
+</form>
+
+{% endblock %}

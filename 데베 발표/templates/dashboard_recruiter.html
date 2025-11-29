@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Recruiter Dashboard{% endblock %}
+{% block content %}
+<h2>채용자 대쉬보드</h2>
+
+<form method="post" action="{{ url_for('update_recruiter_profile') }}">
+<section>
+  <h3>프로필</h3>
+
+  <label>회사명:</label>
+  <input type="text" name="company_name" value="{{ recruiter.company_name }}" required>
+
+  <label>전화번호:</label>
+  <input type="text" name="phone" value="{{ recruiter.phone }}" required>
+</section>
+
+<button type="submit" class="save-btn">Save All</button>
+</form>
+
+
+<hr>
+
+<p><a href="{{ url_for('create_post') }}">Create Job Post</a></p>
+
+<table>
+  <tr><th>제목</th><th>Pay / month</th><th>Posted</th><th>관리</th></tr>
+  {% for p in posts %}
+    <tr>
+      <td>{{ p.title }}</td>
+      <td>{{ p.pay_per_month }}</td>
+      <td>{{ p.posted_date }}</td>
+      <td><a href="{{ url_for('manage_post', post_id=p.post_id) }}">관리</a></td>
+    </tr>
+  {% endfor %}
+</table>
+
+
+{% endblock %}

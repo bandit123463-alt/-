@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Sign Up{% endblock %}
+{% block content %}
+<h2>Sign Up</h2>
+
+<form method="post">
+
+  <label>Role
+    <select name="role" id="role" required onchange="toggleFields()">
+      <option value="job_seeker">Job Seeker</option>
+      <option value="recruiter">Recruiter</option>
+    </select>
+  </label>
+
+  <label>Username
+    <input type="text" name="username" required>
+  </label>
+
+  <label>Password
+    <input type="password" name="password" required>
+  </label>
+
+  <!-- job_seeker 전용 -->
+  <div id="jobseeker_fields">
+    <label>Name
+      <input type="text" name="name">
+    </label>
+
+    <label>Birth
+      <input type="date" name="birth">
+    </label>
+  </div>
+
+  <!-- recruiter 전용 -->
+  <div id="recruiter_fields" style="display:none;">
+    <label>Company
+      <input type="text" name="company_name">
+    </label>
+  </div>
+
+  <label>Phone
+    <input type="text" name="phone" placeholder="010-0000-0000" required>
+  </label>
+
+  <button type="submit">Sign Up</button>
+</form>
+
+<script>
+function toggleFields() {
+  const role = document.getElementById("role").value;
+  const jsBox = document.getElementById("jobseeker_fields");
+  const rcBox = document.getElementById("recruiter_fields");
+
+  if (role === "job_seeker") {
+    jsBox.style.display = "block";
+    rcBox.style.display = "none";
+
+    // job_seeker required ON
+    document.querySelector("input[name='name']").required = true;
+    document.querySelector("input[name='birth']").required = true;
+
+    // recruiter required OFF
+    document.querySelector("input[name='company_name']").required = false;
+
+  } else {
+    jsBox.style.display = "none";
+    rcBox.style.display = "block";
+
+    // recruiter required ON
+    document.querySelector("input[name='company_name']").required = true;
+
+    // job_seeker required OFF
+    document.querySelector("input[name='name']").required = false;
+    document.querySelector("input[name='birth']").required = false;
+  }
+}
+
+// 페이지 로드시 한 번 실행
+toggleFields();
+</script>
+
+{% endblock %}

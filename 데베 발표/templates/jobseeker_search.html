@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Job Seeker Search{% endblock %}
+{% block content %}
+<h2>Job Seeker Search</h2>
+
+<form method="get">
+  <label>자격증
+    <select name="cert_id">
+      <option value="">Any</option>
+      {% for c in certs %}
+        <option value="{{ c.cert_id }}" {% if request.args.cert_id == c.cert_id|string %}selected{% endif %}>
+          {{ c.cert_name }}
+        </option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>학위
+    <select name="degree">
+      <option value="">Any</option>
+      <option value="학사" {% if request.args.get('degree') == '학사' %}selected{% endif %}>학사</option>
+      <option value="석사" {% if request.args.get('degree') == '석사' %}selected{% endif %}>석사</option>
+      <option value="박사" {% if request.args.get('degree') == '박사' %}selected{% endif %}>박사</option>
+    </select>
+  </label>
+
+  <label>교육</label>    
+  <select name="institution_id">
+      <option value="">Any</option>
+      {% for i in institutions %}
+        <option value="{{ i.institution_id }}" {% if request.args.institution_id == i.institution_id|string %}selected{% endif %}>
+          {{ i.name }}
+        </option>
+      {% endfor %}
+    </select>
+  </label>
+  
+  <label>전공
+  <input type="text" name="major" value="{{ request.args.get('major', '') }}" placeholder="예: 컴퓨터공학">
+</label>
+
+
+
+  <button type="submit">검색</button>
+</form>
+
+<table>
+  <tr><th>이름</th><th>생일</th><th> </th></tr>
+  {% for js in job_seekers %}
+    <tr>
+      <td>{{ js.jobseek_name }}</td>
+      <td>{{ js.birth }}</td>
+      <td> <a href="{{ url_for('jobseeker_detail', user_id=js.user_id) }}">
+              상세보기
+            </a>
+      </td>
+    </tr>
+  {% endfor %}
+</table>
+{% endblock %}

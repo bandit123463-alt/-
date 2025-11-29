@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Job Posts{% endblock %}
+{% block content %}
+<h2>채용 공고</h2>
+
+<form method="get">
+  <fieldset>
+    <legend>Search</legend>
+
+    <label>Min pay
+      <input type="number" step="0.01" name="pay_min" value="{{ request.args.pay_min }}">
+    </label>
+
+    <label>Max pay
+      <input type="number" step="0.01" name="pay_max" value="{{ request.args.pay_max }}">
+    </label>
+
+    <label>지역
+      <input type="text" name="location" value="{{ request.args.location }}">
+    </label>
+
+    <label>경력
+      <select name="occupation_id">
+        <option value="">Any</option>
+        {% for o in occupations %}
+          <option value="{{ o.occupation_id }}" {% if request.args.occupation_id == o.occupation_id|string %}selected{% endif %}>
+            {{ o.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>최소 경력 (months)
+      <input type="number" name="min_duration" value="{{ request.args.min_duration }}">
+    </label>
+
+    <label>필요 자격증
+      <select name="cert_id">
+        <option value="">Any</option>
+        {% for c in certifications %}
+          <option value="{{ c.cert_id }}" {% if request.args.cert_id == c.cert_id|string %}selected{% endif %}>
+            {{ c.cert_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <button type="submit">검색</button>
+  </fieldset>
+</form>
+
+<table>
+  <tr><th>제목</th><th>Pay</th><th>지역</th><th>마감일</th><th></th></tr>
+  {% for p in posts %}
+    <tr>
+      <td>{{ p.title }}</td>
+      <td>{{ p.pay_per_month }}</td>
+      <td>{{ p.location }}</td>
+      <td>{{ p.deadline }}</td>
+      <td><a href="{{ url_for('post_detail', post_id=p.post_id) }}">보기</a></td>
+    </tr>
+  {% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<h2>Admin Statistics Dashboard</h2>
+
+<div class="stats-grid">
+
+    <div class="stat-box">
+        <h3>Total Users</h3>
+        <p>{{ total_users }}</p>
+    </div>
+
+    <div class="stat-box">
+        <h3>Recruiters</h3>
+        <p>{{ total_recruiters }}</p>
+    </div>
+
+    <div class="stat-box">
+        <h3>Job Seekers</h3>
+        <p>{{ total_jobseekers }}</p>
+    </div>
+
+    <div class="stat-box">
+        <h3>Total Job Posts</h3>
+        <p>{{ total_posts }}</p>
+    </div>
+
+    <div class="stat-box">
+        <h3>Avg Applies per Job Seeker</h3>
+        <p>{{ avg_apply|round(2) }}</p>
+    </div>
+
+    <div class="stat-box">
+        <h3>Avg Applicants per Post</h3>
+        <p>{{ avg_apps_per_post|round(2) }}</p>
+    </div>
+
+</div>
+
+
+<h3>Top Certifications by Demand</h3>
+<table class="table">
+    <tr>
+        <th>Certification</th>
+        <th>Used in # Posts</th>
+    </tr>
+    {% for row in cert_ranking %}
+    <tr>
+        <td>{{ row.cert_name }}</td>
+        <td>{{ row.count }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<style>
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 250px);
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.stat-box {
+    background: #27293d;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    border-radius: 10px;
+    font-size: 20px;
+    box-shadow: 0 0 10px #00eaff;
+}
+</style>
+
+{% endblock %}
